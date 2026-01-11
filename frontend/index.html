@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>SAFENEST</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="index.html">HOME</a></li>
+            <li><a href="about.html">ABOUT</a></li>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfnosGblmzB7IVE1jcX0pXlCG1rZIr03QyVEOYaSUSBA8S2rA/viewform?usp=sharing" target="_blank">CONTACT</a>
+            <li><a href="track.html">TRACK</a></li>
+            <li><a href="login.html" class="active">LOGIN</a></li>
+        </ul>
+    </nav>
+    
+    <div class="text">
+        <h1>We're Here To <br> <span>HELP!</span></h1>
+    </div>
+
+    <section id="home">
+        <button id="sosButton">SOS Alert</button>
+    </section>
+
+    <p class="logtoadd">Login to Add Emergency contacts!</p>
+    <br><br>
+    <a href="login.html" class="log">LOGIN</a>
+
+    <script>
+        // Check if user is logged in
+        let isLoggedIn = localStorage.getItem("loggedInUser"); // Assuming login sets this value
+
+        document.getElementById("sosButton").addEventListener("click", function() {
+            if (isLoggedIn) {
+                alert("SOS Alert Sent!");
+                // Call the backend API to send the alert here
+            } else {
+                alert("Please login to use the SOS feature.");;
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

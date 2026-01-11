@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFEFNEST TRACK</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+            margin: 20px auto;
+            border: 2px solid #333;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="index.html">HOME</a></li>
+            <li><a href="about.html">ABOUT</a></li>
+            <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSfnosGblmzB7IVE1jcX0pXlCG1rZIr03QyVEOYaSUSBA8S2rA/viewform" target="_blank">CONTACT</a></li>
+            <li><a href="track.html" class="active">TRACK</a></li>
+            <li><a href="login.html">LOGIN</a></li>
+        </ul>
+    </nav>
+
+    <section id="geofencing">
+        <h2>Live Location Tracking</h2>
+        <div id="map"></div>
+        <button onclick="checkGeoFencing()" class="checkloc">Check Location Safety</button>
+        <p id="geoFenceStatus"></p>
+    </section>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        let map, marker;
+        const ngpitCollege = { lat: 11.0098, lon: 77.0223 }; // NGPIT College Location (Assumed as Danger Zone)
+
+        // Initialize the map to a default location (for fallback)
+        function initMap(lat, lon) {
+            map = L.map('map').setView([lat, lon], 16); // Zoom level 16 for better precision
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: 'Map data © OpenStreetMap contributors',
+            }).addTo(map);
+
+            marker = L.marker([lat, lon]).addTo(map) // Add a marker at the current location
+                .bindPopup("Your Location").openPopup();
+
+            // Mark the NGPIT College as the danger zone on the map
+            L.marker([ngpitCollege.lat, ngpitCollege.lon]).addTo(map)
+                .bindPopup("Danger Zone").openPopup();
+        }
+
+        // This function will locate the user and update the map with their current location
+        function updateLocation() {
+            if (navigator.geolocation) {
+                console.log("Attempting to locate user...");
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    console.log(`Latitude: ${lat}, Longitude: ${lon}`);
+
+                    // Initialize the map with the current location
+                    initMap(lat, lon);
+
+                    // Checking location safety
+                    checkGeoFencing(lat, lon);
+                }, function(error) {
+                    alert("Error: Unable to retrieve your location.");
+                    console.error(error);
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+
+        // Check if the user is inside the danger zone (NGPIT College)
+        function checkGeoFencing(lat, lon) {
+            const distance = getDistanceFromLatLonInKm(lat, lon, ngpitCollege.lat, ngpitCollege.lon) * 1000;
+
+            if (distance < 100) {
+                alert("❌ You are in Danger Zone");
+            } else {
+                alert("✅ You are outside the danger zone.");
+            }
+        }
+
+        // Haversine formula to calculate the distance between two lat-lon points in km
+        function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radius of the Earth in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c; // Distance in km
+        }
+
+        // Start the location tracking as soon as the page loads
+        updateLocation();
+    </script>
+
+</body>
+</html>

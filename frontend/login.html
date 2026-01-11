@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFENEST LOGIN</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="index.html">HOME</a></li>
+            <li><a href="about.html">ABOUT</a></li>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfnosGblmzB7IVE1jcX0pXlCG1rZIr03QyVEOYaSUSBA8S2rA/viewform?usp=sharing" target="_blank">CONTACT</a>
+            <li><a href="track.html">TRACK</a></li>
+            <li><a href="login.html" class="active">LOGIN</a></li>
+        </ul>
+    </nav>
+
+    <div class="login-container">
+        <h2 class="login">LOGIN</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="email">Email: </label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+     
+            <div class="input-group">
+                <label for="password">Password: </label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+
+        <p style="margin-left: 340px;">Or</p>
+
+        <button id="new" class="btn" onclick="registerUser()">Create New Account</button>
+    
+        <div id="message" style="color: red; margin-top: 10px;"></div>
+    
+        <button id="addContactsBtn" style="display:none;" onclick="window.location.href='emergency_contact.html'">
+            Click to Add Emergency Contacts
+        </button>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("loginForm");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault(); // Prevent page reload
+
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+
+                try {
+                    const response = await fetch("http://127.0.0.1:8000/api/login/", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email,
+                            password
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        localStorage.setItem("userEmail", data.email);         // ✅ Matches dashboard.html
+                        localStorage.setItem("userId", data.id);               // ✅ Useful for future APIs
+                        localStorage.setItem("authToken", data.access_token);  // ✅ Required for SOS feature
+
+                        alert("Login successful!");
+                        window.location.href = "emergency_contact.html";
+                        }
+                    else {
+                        document.getElementById("message").textContent = data.detail || "Login failed!";
+                    }
+                } catch (error) {
+                    console.error("Login error:", error);
+                    document.getElementById("message").textContent = "An error occurred during login.";
+                }
+            });
+
+            // Register redirect
+            window.registerUser = () => {
+                window.location.href = "register.html";
+            };
+        });
+    </script>
+
+</body>
+</html>

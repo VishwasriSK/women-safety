@@ -1,0 +1,9 @@
+# Database
+*.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment
+.env

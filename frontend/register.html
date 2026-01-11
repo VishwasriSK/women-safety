@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register - SAFENEST</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <nav>
+    <ul>
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+     <a href="https://docs.google.com/forms/d/e/1FAIpQLSfnosGblmzB7IVE1jcX0pXlCG1rZIr03QyVEOYaSUSBA8S2rA/viewform?usp=sharing" target="_blank">CONTACT</a>
+      <li><a href="track.html">TRACK</a></li>
+      <li><a href="login.html">LOGIN</a></li>
+    </ul>
+  </nav>
+
+  <div class="login-container">
+    <h2 class="login">Create Account</h2>
+    <form id="registerForm">
+      <div class="input-group">
+        <label for="email">Email: </label>
+        <input type="email" id="email" placeholder="Enter your email" required />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password: </label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+      </div>
+
+      <button type="submit" class="btn">Register</button>
+    </form>
+
+    <p style="margin-left: 200px;">Already have an account?</p>
+    <button class="btn" onclick="window.location.href='login.html'">Go to Login</button>
+
+    <div id="message" style="color: red; margin-left: 340px;"></div>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const messageDiv = document.getElementById("message");
+  messageDiv.textContent = ""; // Clear old messages
+
+  try {
+    // Step 1: Register the user
+    const registerResponse = await fetch("http://127.0.0.1:8000/api/register/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const registerData = await registerResponse.json();
+    console.log("Register Response:", registerData);
+
+    if (registerResponse.ok) {
+      // Step 2: Auto-login the user after successful registration
+      const loginResponse = await fetch("http://127.0.0.1:8000/api/login/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+      });
+
+      const loginData = await loginResponse.json();
+      console.log("Login Response:", loginData);
+
+      if (loginResponse.ok) {
+        // Step 3: Save to localStorage
+        localStorage.setItem("userEmail", loginData.email); // Store user email
+        localStorage.setItem("userId", loginData.id); // Store user id
+        localStorage.setItem("authToken", loginData.access_token); // Store the auth token
+        console.log("LocalStorage:", {
+          email: localStorage.getItem("userEmail"),
+          userId: localStorage.getItem("userId"),
+          authToken: localStorage.getItem("authToken")
+        });
+        alert("🎉 Registration successful! Redirecting to Emergency Contacts...");
+
+        // Step 4: Redirect to emergency_contact.html
+        console.log(window.location.href);
+        window.location.href = "emergency_contact.html";
+
+      } else {
+        messageDiv.textContent = loginData.detail || "Login failed after registration.";
+      }
+    } else {
+      messageDiv.textContent = registerData.detail || "Registration failed!";
+    }
+
+  } catch (error) {
+    console.error("Error:", error);
+    messageDiv.textContent = "Something went wrong. Check the console.";
+  }
+});
+
+
+  </script>
+
+</body>
+</html>
